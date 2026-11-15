@@ -32,6 +32,7 @@
 #define GMSGWIN		stdscr
 #define GMPOS		mpos		/* where the message ends */
 #define GHUH		huh		/* the last message */
+#define GHUHSIZE	BUFSIZ		/* and the room it has */
 #define GMORE		"--More--"
 
 /* Files */

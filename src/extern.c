@@ -24,7 +24,7 @@ struct room rooms[MAXROOMS];		/* One for each room -- A level */
 char take;				/* Thing the rogue is taking */
 bool noscore;				/* Was a wizard sometime */
 char runch;				/* Direction player is running */
-char huh[MAXSTR];			/* The last message printed */
+char huh[BUFSIZ];			/* The last message printed */
 int dnum;				/* Dungeon number */
 THING *cur_weapon;			/* Which weapon he is weilding */
 THING *cur_ring[2];			/* Which rings are being worn */
