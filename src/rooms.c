@@ -20,6 +20,7 @@ do_rooms()
     register struct room *rp;
     register THING *tp;
     register int left_out;
+    register char mch;
     coord top;
     coord bsze;
     coord mp;
@@ -104,8 +105,13 @@ do_rooms()
 	    {
 		rnd_pos(rp, &mp);
 	    } until (winat(mp.y, mp.x) == FLOOR);
-	    new_monster(tp, randmonster(FALSE), &mp);
-	    give_pack(tp);
+	    if ((mch = randmonster(FALSE)) == 0)
+		discard(tp);
+	    else
+	    {
+		new_monster(tp, mch, &mp);
+		give_pack(tp);
+	    }
 	}
     }
 }

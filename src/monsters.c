@@ -39,6 +39,15 @@ bool wander;
     register char *mons;
 
     mons = wander ? wand_mons : lvl_mons;
+    /*
+     * Make none when genocide has removed every one the level can have
+     */
+    for (d = 1; d <= 26; d++)
+	if (mons[d - 1] != ' ' && ((d >= level - 5 && d <= level + 4)
+	    || (level - 5 < 1 && d <= 5) || (level + 4 > 26 && d >= 22)))
+		break;
+    if (d > 26)
+	return 0;
     do
     {
 	d = level + (rnd(10) - 5);
@@ -130,6 +139,7 @@ wanderer()
     register THING *tp;
     coord cp;
     register int cnt = 0;
+    register char mch;
 
     tp = new_item();
     do
@@ -144,7 +154,12 @@ wanderer()
 	    continue;
 	rnd_pos(rp, &cp);
     } until (rp != proom && step_ok(winat(cp.y, cp.x)));
-    new_monster(tp, randmonster(TRUE), &cp);
+    if ((mch = randmonster(TRUE)) == 0)
+    {
+	discard(tp);
+	return;
+    }
+    new_monster(tp, mch, &cp);
     runto(&tp->t_pos, &hero);
 #ifdef WIZARD
     if (wizard)
