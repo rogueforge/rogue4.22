@@ -371,6 +371,7 @@ shell()
     if (pid == 0)
     {
 	signal(SIGHUP, SIG_DFL);
+	close(fd);
 #ifdef SIGXFSZ
 	signal(SIGXFSZ, SIG_DFL);
 #endif
