@@ -52,7 +52,7 @@ init_check()
 	exit(1);
     }
     mytty = ttyname(0);
-#if defined(MAXLOAD) || defined(MAXUSERS)
+#if MAXLOAD|MAXUSERS
     if (too_much())
     {
 	printf("Sorry, %s, but the system is too loaded now.\n", whoami);
@@ -162,7 +162,7 @@ start_score()
 #endif
 }
 
-#if defined(MAXLOAD) || defined(MAXUSERS)
+#if MAXLOAD|MAXUSERS
 /*
  * too_much:
  *	See if the system is being used too much for this game
