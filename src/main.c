@@ -159,9 +159,9 @@ char *s;
 {
     clear();
     move(LINES-2, 0);
-    printw("%s", s);
     refresh();
     endwin();
+    printf("%s", s);
     exit(0);
 }
 

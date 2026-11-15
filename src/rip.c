@@ -34,6 +34,45 @@ static char *rip[] = {
 };
 
 /*
+ * ret_wait:
+ *	Ask for return at the foot of the screen the game ended on, and
+ *	leave curses once it has been typed.  A terminal that keeps a
+ *	second screen for curses shows the first again as soon as curses
+ *	is left, and the screen would go before it had been read.  What
+ *	is typed goes in buf.
+ */
+static
+ret_wait(buf)
+char *buf;
+{
+    register int i;
+#ifdef SIGTSTP
+    register int (*tp)();
+
+    tp = signal(SIGTSTP, SIG_IGN);	/* no stop while curses has the screen */
+#endif
+
+    move(LINES - 1, 0);
+    clrtoeol();
+    addstr("[Press return to continue]");
+    refresh();
+    echo();
+#ifdef KEY_RESIZE
+    while ((i = wgetnstr(stdscr, buf, MAXSTR - 1)) == KEY_RESIZE)
+	continue;		/* resizeterm() in setup() leaves one */
+#else
+    i = wgetnstr(stdscr, buf, MAXSTR - 1);
+#endif
+    if (i == ERR)
+	buf[0] = '\0';
+    noecho();
+    endwin();
+#ifdef SIGTSTP
+    signal(SIGTSTP, tp);
+#endif
+}
+
+/*
  * score:
  *	Figure score and post it.
  */
@@ -69,13 +108,14 @@ char monst;
 
     start_score();
 
-    if (flags != -1)
-	endwin();
-
     if (fd >= 0)
 	outf = fdopen(fd, "w");
     else
+    {
+	if (flags != -1)
+	    ret_wait(prbuf);
 	return;
+    }
 
     for (scp = top_ten; scp < &top_ten[10]; scp++)
     {
@@ -95,16 +135,16 @@ char monst;
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp_handler == (int (*)()) SIG_IGN ? SIG_IGN : SIG_DFL);
 #endif
-    if (flags != -1
+    if (flags != -1)
+	ret_wait(prbuf);	/* the game's screen goes only now */
 #ifdef WIZARD
-	    || wizard
-#endif
-	)
+    else if (wizard)
     {
 	printf("[Press return to continue]");
 	fflush(stdout);
 	gets(prbuf);
     }
+#endif
 #ifdef WIZARD
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
