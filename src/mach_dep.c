@@ -241,11 +241,13 @@ double arg;
 
 #ifdef LOADAV
 
+#ifndef _POSIX_VERSION
 #include <nlist.h>
 
 struct nlist avenrun = {
     "_avenrun"
 };
+#endif
 
 /*
  * loadav:
@@ -255,6 +257,12 @@ struct nlist avenrun = {
 loadav(avg)
 register double *avg;
 {
+#ifdef _POSIX_VERSION
+    int getloadavg();
+
+    if (getloadavg(avg, 3) < 3)
+	avg[0] = avg[1] = avg[2] = 0.0;
+#else
     register int kmem;
 
     if ((kmem = open("/dev/kmem", 0)) < 0)
@@ -269,6 +277,7 @@ bad:
 
     lseek(kmem, (long) avenrun.n_value, 0);
     read(kmem, (char *) avg, 3 * sizeof (double));
+#endif
 }
 #endif
 
