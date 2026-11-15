@@ -215,8 +215,9 @@ char **envp;
 #endif
 
     environ = envp;
-    strcpy(file_name, file);
-    return rg_play(file_name, inf, sbuf2.st_mtime);
+    if (strlen(file) < MAXSTR)
+	strcpy(file_name, file);
+    return rg_play(file, inf, sbuf2.st_mtime);
 }
 
 /*
