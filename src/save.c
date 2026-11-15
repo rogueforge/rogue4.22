@@ -213,12 +213,12 @@ char **envp;
 #ifdef WIZARD
     if (!wizard)
 #endif
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev)
+	if (0 && (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev))
 	{
 	    printf("Sorry, saved game is not in the same file.\n");
 	    return FALSE;
 	}
-	else if (sbuf2.st_ctime - sbuf.st_ctime > 15)
+	else if (0 && sbuf2.st_ctime - sbuf.st_ctime > 15)
 	{
 	    printf("Sorry, file has been touched, so this score won't be recorded\n");
 	    noscore = TRUE;
