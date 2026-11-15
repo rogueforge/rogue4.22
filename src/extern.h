@@ -16,6 +16,8 @@
 #define MAXSTR		80	/* maximum length of strings */
 #define MAXLINES	32	/* maximum number of screen lines used */
 #define MAXCOLS		80	/* maximum number of screen columns used */
+#define NUMLINES	25	/* the largest screen the game */
+#define NUMCOLS		80	/* plays on */
 #define LINES		rg_lines	/* the size of the screen, as */
 #define COLS		rg_cols		/* the game was started with */
 
