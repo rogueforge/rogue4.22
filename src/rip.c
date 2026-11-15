@@ -39,11 +39,12 @@ static char *rip[] = {
  *	leave curses once it has been typed.  A terminal that keeps a
  *	second screen for curses shows the first again as soon as curses
  *	is left, and the screen would go before it had been read.  What
- *	is typed goes in buf.
+ *	is typed goes in buf.  Say first if no record could be written.
  */
 static
-ret_wait(buf)
+ret_wait(buf, norec)
 char *buf;
+bool norec;
 {
     register int i;
 #ifdef SIGTSTP
@@ -54,6 +55,8 @@ char *buf;
 
     move(LINES - 1, 0);
     clrtoeol();
+    if (norec)
+	addstr("Sorry, no record of this game could be written.  ");
     addstr("[Press return to continue]");
     refresh();
     echo();
@@ -105,15 +108,20 @@ char monst;
 	"A total winner",
     };
     int	endit();
+    bool norec;
 
+    norec = !rg_result(amount, flags, flags == 0 ? monst : 0);
     start_score();
+
+    if (norec && flags == -1)
+	printf("Sorry, no record of this game could be written.\n");
 
     if (fd >= 0)
 	outf = fdopen(fd, "w");
     else
     {
 	if (flags != -1)
-	    ret_wait(prbuf);
+	    ret_wait(prbuf, norec);
 	return;
     }
 
@@ -136,7 +144,7 @@ char monst;
     signal(SIGTSTP, tstp_handler == (int (*)()) SIG_IGN ? SIG_IGN : SIG_DFL);
 #endif
     if (flags != -1)
-	ret_wait(prbuf);	/* the game's screen goes only now */
+	ret_wait(prbuf, norec);	/* the game's screen goes only now */
 #ifdef WIZARD
     else if (wizard)
     {
@@ -403,7 +411,7 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0, "--Press space to continue--");
     refresh();
-    wait_for(' ');
+    rg_space();
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;

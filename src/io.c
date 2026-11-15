@@ -124,10 +124,12 @@ step_ok(ch)
  */
 readchar()
 {
-    char c;
+    static char c;
     register int cnt;
     extern int (*tstp_handler)();
 
+    if (rg_replay(&c))
+	return c;
     fflush(stdout);
     cnt = 0;
 #ifdef SIGTSTP
@@ -138,7 +140,8 @@ readchar()
 	if (errno == EINTR)
 	    keep_scr();
 	else if (cnt++ > 100)	/* if we are getting infinite EOFs */
-	    auto_save();	/* save the game */
+	    auto_save(0);	/* end the game */
+    rg_key(c);
     return c;
 }
 

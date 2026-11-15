@@ -50,6 +50,7 @@ command()
 	    else if (count) ch = countch;
 	    else
 	    {
+		rg_safe();
 		ch = readchar();
 		if (mpos != 0 && !running)	/* Erase message if its there */
 		    msg("");
@@ -216,7 +217,7 @@ command()
 		    }
 		    else
 		    {
-			if (wizard = passwd())
+			if (wizard = rg_passwd())
 			{
 			    msg("you are suddenly as smart as Ken Arnold in dungeon #%d", dnum);
 			    noscore = TRUE;

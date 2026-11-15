@@ -6,18 +6,18 @@ HDRS=	rogue.h extern.h mach_dep.h
 DOBJS=	vers.o armor.o chase.o command.o daemon.o daemons.o \
 	extern.o fight.o init.o io.o list.o main.o misc.o \
 	monsters.o move.o new_level.o options.o pack.o passages.o potions.o \
-	rings.o rip.o rooms.o save.o scrolls.o sticks.o things.o \
+	rg.o rings.o rip.o rooms.o save.o scrolls.o sticks.o things.o \
 	weapons.o wizard.o
 OBJS=	$(DOBJS) mach_dep.o
 POBJS=	vers.po armor.po chase.po command.po daemon.po daemons.po \
 	extern.po fight.po init.po io.po list.po main.po misc.po \
 	monsters.po move.po new_level.po options.po pack.po passages.po \
-	potions.po rings.po rip.po rooms.po save.po scrolls.po sticks.po \
+	potions.po rg.po rings.po rip.po rooms.po save.po scrolls.po sticks.po \
 	things.po weapons.po wizard.po mach_dep.po
 CFILES=	vers.c armor.c chase.c command.c daemon.c daemons.c \
 	extern.c fight.c init.c io.c list.c main.c misc.c \
 	monsters.c move.c new_level.c options.c pack.c passages.c potions.c \
-	rings.c rip.c rooms.c save.c scrolls.c sticks.c things.c \
+	rg.c rings.c rip.c rooms.c save.c scrolls.c sticks.c things.c \
 	weapons.c wizard.c mach_dep.c
 MISC=	Makefile
 

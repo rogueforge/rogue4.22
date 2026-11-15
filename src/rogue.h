@@ -437,4 +437,6 @@ THING	*find_mons(), *find_obj(), *get_item(), *new_item(),
 
 struct room	*roomin();
 
+bool	save_game();
+
 #include "extern.h"
