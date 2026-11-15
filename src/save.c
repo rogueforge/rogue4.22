@@ -108,8 +108,12 @@ gotfile:
     /*
      * write out encrpyted file
      */
-    save_file(savef);
-    return TRUE;
+    if (save_file(savef))
+	return TRUE;
+    c = errno;
+    unlink(file_name);
+    msg(strerror(c));
+    return FALSE;
 }
 
 /*
@@ -135,8 +139,9 @@ int sig;
 	unlink(file_name);
     if (file_name[0] != '\0'
 	&& (i = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400)) >= 0
-	&& (savef = fdopen(i, "w")) != NULL)
-	save_file(savef);
+	&& (savef = fdopen(i, "w")) != NULL
+	&& !save_file(savef))
+	    unlink(file_name);
     endwin();
     exit(1);
 }
@@ -148,14 +153,31 @@ int sig;
 save_file(savef)
 register FILE *savef;
 {
+    register int y;
+    register int (*sig)();
+
+    sig = signal(SIGINT, SIG_IGN);
+    move(LINES-1, 0);
+    refresh();
+    if (!rg_save(savef))
+    {
+	fclose(savef);
+	signal(SIGINT, sig);
+	return FALSE;
+    }
+    y = ferror(savef);
+    if (fclose(savef) == EOF || y)
+    {
+	signal(SIGINT, sig);
+	return FALSE;
+    }
     /*
      * close any open score file
      */
     close(fd);
-    move(LINES-1, 0);
-    refresh();
-    rg_save(savef);
-    fclose(savef);
+    fd = -1;
+    signal(SIGINT, sig);
+    return TRUE;
 }
 
 /*
