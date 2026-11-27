@@ -14,6 +14,7 @@ extern bool MS;
 #include <sys/time.h>
 #include <sys/resource.h>
 #include <pwd.h>
+#include <fcntl.h>
 #include <term.h>
 #include "rogue.h"
 
@@ -427,12 +428,23 @@ register char monst;
  * total_winner:
  *	Code for a winner
  */
+static int endsig;
+
+static void
+endwait(sig)
+int sig;
+{
+    endsig = sig;
+}
+
 total_winner()
 {
     register THING *obj;
     register int worth;
     register char c;
     register int oldpurse;
+    char ch;
+    struct sigaction sa, ohup, oterm;
 
     clear();
     standout();
@@ -452,7 +464,22 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0, "--Press space to continue--");
     refresh();
-    rg_space();
+    signal(SIGINT, SIG_IGN);		/* the win is not scored yet */
+    signal(SIGQUIT, SIG_IGN);
+    sa.sa_handler = endwait;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGHUP, &sa, &ohup);
+    sigaction(SIGTERM, &sa, &oterm);
+    while (!rg_playing() && read(0, &ch, 1) == 1 && ch != ' ')
+	continue;
+    sigaction(SIGHUP, &ohup, NULL);
+    sigaction(SIGTERM, &oterm, NULL);
+    if (endsig != 0)
+    {
+	close(0);
+	open("/dev/null", O_RDONLY);
+    }
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
@@ -535,7 +562,7 @@ total_winner()
     mvprintw(c - 'a' + 1, 0,"   %5d  Gold Pieces          ", oldpurse);
     refresh();
     score(purse, 2, 0);
-    exit(0);
+    exit(endsig == SIGTERM ? 1 : 0);
 }
 
 /*

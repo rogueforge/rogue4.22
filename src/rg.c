@@ -211,7 +211,8 @@ unsigned long amount;
  *			rg_checking() whether it is a record, and starts
  *			it with rg_play()
  *	score()		tells rg_result() how the game ended
- *	total_winner()	waits with rg_space() once the game is over
+ *	total_winner()	asks rg_playing() whether to wait for a space
+ *			once the game is over
  *	extern.h	sends refresh() and wrefresh() to rg_wrefresh(),
  *			and erasechar() and killchar() to rg_erasechar()
  *			and rg_killchar()
