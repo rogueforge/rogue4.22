@@ -412,6 +412,8 @@ over:
     }
     else
     {
+	if (!isendwin())	/* score() may still show the game's screen */
+	    endwin();
 	printf("The score file is very busy.  Do you want to wait longer\n");
 	printf("for it to become free so your score can get posted?\n");
 	printf("If so, type \"y\"\n");

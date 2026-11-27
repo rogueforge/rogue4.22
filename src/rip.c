@@ -94,6 +94,7 @@ char monst;
     register int uid;
     bool locked = TRUE;
     extern int (*tstp_handler)();
+    int (*oquit)();
 
     static struct sc_ent {
 	unsigned short sc_score;
@@ -137,26 +138,28 @@ char monst;
 	scp->sc_uid = RN;
     }
 
-    signal(SIGINT, SIG_DFL);
+    signal(SIGINT, SIG_IGN);		/* until the table is written */
+    oquit = signal(SIGQUIT, SIG_IGN);
 #ifdef SIGWINCH
     signal(SIGWINCH, SIG_IGN);
 #endif
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp_handler == (int (*)()) SIG_IGN ? SIG_IGN : SIG_DFL);
 #endif
-    if (flags != -1)
-	ret_wait(prbuf, norec);	/* the game's screen goes only now */
 #ifdef WIZARD
-    else if (wizard)
+    if (wizard)
     {
-	printf("[Press return to continue]");
-	fflush(stdout);
-	if (fgets(prbuf, MAXSTR, stdin) == NULL)
-	    prbuf[0] = '\0';
+	if (flags != -1)
+	    ret_wait(prbuf, norec);	/* the game's screen goes only now */
+	else
+	{
+	    printf("[Press return to continue]");
+	    fflush(stdout);
+	    if (fgets(prbuf, MAXSTR, stdin) == NULL)
+		prbuf[0] = '\0';
+	}
 	prbuf[strcspn(prbuf, "\n")] = '\0';
     }
-#endif
-#ifdef WIZARD
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
 	    prflags = 1;
@@ -220,6 +223,14 @@ char monst;
     }
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf, sc2 != NULL);
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, oquit);
+    if (flags != -1
+#ifdef WIZARD
+	    && !wizard
+#endif
+	)
+	ret_wait(prbuf, norec);	/* the game's screen goes only now */
     /*
      * Print the list
      */
