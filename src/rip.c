@@ -119,9 +119,7 @@ char monst;
     if (norec && flags == -1)
 	printf("Sorry, no record of this game could be written.\n");
 
-    if (fd >= 0)
-	outf = fdopen(fd, "w");
-    else
+    if (fd < 0 || (outf = fdopen(fd, "w")) == NULL)
     {
 	if (flags != -1)
 	    ret_wait(prbuf, norec);
