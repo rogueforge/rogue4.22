@@ -96,6 +96,7 @@ char monst;
     bool locked = TRUE;
     extern int (*tstp_handler)();
     int (*oquit)();
+    sigset_t hold, ohold;
 
     static struct sc_ent {
 	unsigned short sc_score;
@@ -113,6 +114,13 @@ char monst;
     int	endit();
     bool norec;
 
+    sigemptyset(&hold);
+    if (flags != -1)		/* held back until the table is written */
+    {
+	sigaddset(&hold, SIGHUP);
+	sigaddset(&hold, SIGTERM);
+    }
+    sigprocmask(SIG_BLOCK, &hold, &ohold);
     norec = !rg_result(amount, flags, flags == 0 ? monst : 0);
     start_score();
 
@@ -121,6 +129,7 @@ char monst;
 
     if (fd < 0 || (outf = fdopen(fd, "w")) == NULL)
     {
+	sigprocmask(SIG_SETMASK, &ohold, (sigset_t *) NULL);
 	if (flags != -1)
 	    ret_wait(prbuf, norec);
 	return;
@@ -148,6 +157,7 @@ char monst;
 #ifdef WIZARD
     if (wizard)
     {
+	sigprocmask(SIG_SETMASK, &ohold, (sigset_t *) NULL);
 	if (flags != -1)
 	    ret_wait(prbuf, norec);	/* the game's screen goes only now */
 	else
@@ -158,6 +168,7 @@ char monst;
 		prbuf[0] = '\0';
 	}
 	prbuf[strcspn(prbuf, "\n")] = '\0';
+	sigprocmask(SIG_BLOCK, &hold, (sigset_t *) NULL);
     }
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
@@ -226,6 +237,7 @@ char monst;
 	put_scores((char *) top_ten, sizeof top_ten, outf, sc2 != NULL);
     signal(SIGINT, SIG_DFL);
     signal(SIGQUIT, oquit);
+    sigprocmask(SIG_SETMASK, &ohold, (sigset_t *) NULL);
     if (flags != -1
 #ifdef WIZARD
 	    && !wizard
